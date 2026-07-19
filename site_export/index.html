@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>被掏空的成长 · 教育竞争背后的青春"心"困境</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- 固定天空背景层：随滚动由阴沉转晴朗 -->
+<div id="sky">
+  <div id="sky-gradient"></div>
+  <div id="sky-glow"></div>   <!-- 修改：弥散光晕层 -->
+  <div id="sun"></div>
+  <div id="stars"></div>
+  <div id="clouds"></div>
+  <div id="rain"></div>
+  <div id="birds"></div>
+  <div id="hills"></div>
+  <div id="particles"></div>  <!-- 修改：飘浮空气颗粒层 -->
+  <div id="grain"></div>      <!-- 修改：颗粒噪点层 -->
+</div>
+
+<!-- 阅读进度 -->
+<div id="progress"><div id="progress-bar"></div></div>
+<div id="weather-badge"><span id="weather-icon"></span><span id="weather-text">阴沉</span></div>
+
+<main id="story"></main>
+
+<script src="data.js"></script>
+<script src="illustrations.js"></script>
+<script src="charts.js"></script>
+<script src="content.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

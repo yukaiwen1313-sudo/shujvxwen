@@ -1,0 +1,285 @@
+:root{
+  --ink:#20283a; --ink-soft:#3c4763; --mist:#f3f1ec;
+  --rose:#e79cb3; --rose-deep:#c76b8c; --blue:#6ea6d6; --gold:#f2c14e;
+  --title:"ZCOOL KuaiLe","Noto Serif SC",cursive; /* 圆润标题体 */
+  --serif:"Noto Serif SC",serif; --sans:"Noto Sans SC",sans-serif; --hand:"Ma Shan Zheng",cursive;
+  --wrap:760px;
+  /* 修改开始：背景专题色板（弥散渐变 / 克制冷调）*/
+  --bg-slate:#444C69;   /* 深灰蓝·压抑 */
+  --bg-mistp:#686F8E;   /* 雾紫蓝 */
+  --bg-cloud:#B8BDCF;   /* 云层灰 */
+  --bg-cool:#EEF0F5;    /* 冷白 */
+  --bg-warm:#F2CE7E;    /* 暖黄点缀 */
+  --bg-sky:#AFC9D8;     /* 浅蓝收束 */
+  /* 修改结束 */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-weight:300;color:var(--ink);line-height:1.95;
+  background:#2a3348;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ===== 固定天空背景（修改开始：扁平编辑 + 弥散渐变 + 轻颗粒）===== */
+#sky{position:fixed;inset:0;z-index:-2;overflow:hidden;background:var(--bg-slate)}
+/* 主渐变层：初始冷调压抑，实际配色由 JS 随滚动连续过渡 */
+#sky-gradient{position:absolute;inset:0;
+  background:linear-gradient(180deg,#3d4460 0%,#525978 45%,#6b7190 100%);transition:none}
+/* 弥散光晕层：叠加两团低饱和径向光，制造纵深与"氛围"，非硬边 */
+#sky-glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:
+    radial-gradient(60% 45% at 72% 22%,rgba(184,189,207,.30),transparent 70%),
+    radial-gradient(70% 55% at 22% 82%,rgba(104,111,142,.30),transparent 72%)}
+/* 太阳：朦胧发光体，无光芒线；初始几乎不可见，随滚动增强 */
+#sun{position:absolute;top:14%;left:50%;width:340px;height:340px;margin-left:-170px;
+  border-radius:50%;opacity:0;transform:scale(.6);filter:blur(6px);
+  background:radial-gradient(circle,rgba(255,247,222,.95) 0%,rgba(245,201,108,.68) 34%,rgba(245,201,108,0) 68%)}
+#stars{position:absolute;inset:0;opacity:0}
+#clouds{position:absolute;inset:0;opacity:.9}
+#rain{position:absolute;inset:0;opacity:1;pointer-events:none}
+#birds{position:absolute;inset:0;opacity:0}
+#hills{position:absolute;left:0;right:0;bottom:0;height:42vh;opacity:.9}
+/* 颗粒/噪点层：纸张质感，overlay 在深色上更可见，去除纯矢量感 */
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.4;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px}
+/* 飘浮空气颗粒/微尘：缓慢上升 + 轻微横摆，氛围层（克制、非游戏特效）*/
+#particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.mote{position:absolute;bottom:-20px;border-radius:50%;background:#EEF0F5;
+  box-shadow:0 0 6px rgba(238,240,245,.6);will-change:transform,opacity;
+  animation:rise linear infinite}
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:var(--mo,.5)}
+  50%{transform:translateY(-52vh) translateX(14px)}
+  88%{opacity:var(--mo,.5)}
+  100%{transform:translateY(-104vh) translateX(-10px);opacity:0}}
+
+/* 云：弥散雾状团，柔和羽化边缘（非贴纸卡通）*/
+.cloud{position:absolute;will-change:transform,opacity;filter:blur(14px)}
+.star{position:absolute;background:#eef0f5;border-radius:50%;
+  box-shadow:0 0 6px #eef0f5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.28}50%{opacity:.8}}
+/* 雨：更细更轻，情绪氛围层 */
+.raindrop{position:absolute;width:1px;height:22px;border-radius:1px;
+  background:linear-gradient(rgba(230,234,245,.5),rgba(230,234,245,0));animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(118vh)}}
+.bird{position:absolute;animation:fly linear infinite;opacity:.7}
+@keyframes fly{from{transform:translateX(-10vw)}to{transform:translateX(115vw)}}
+/* 海鸥扇翅：左右翼绕身体中心(15,7)上下摆动 */
+.bird .wing{transform-box:view-box;transform-origin:15px 7px;
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.bird .wl{animation-name:flap}
+.bird .wr{animation-name:flapR}
+@keyframes flap {0%,100%{transform:rotate(2deg)}50%{transform:rotate(-20deg)}}
+@keyframes flapR{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(20deg)}}
+/* ===== 修改结束 ===== */
+
+/* ===== 进度与天气标记 ===== */
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:rgba(255,255,255,.12)}
+#progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold),var(--blue))}
+#weather-badge{position:fixed;top:18px;right:20px;z-index:50;display:flex;align-items:center;
+  gap:8px;padding:8px 16px;border-radius:30px;font-size:13px;font-weight:500;letter-spacing:1px;
+  color:#fff;background:rgba(30,38,58,.32);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.22);transition:all .6s}
+#weather-icon{width:16px;height:16px;display:inline-block}
+
+/* ===== 叙事容器 ===== */
+#story{position:relative;z-index:1}
+section{position:relative;padding:8vh 24px}
+.wrap{max-width:var(--wrap);margin:0 auto}
+.panel{background:rgba(255,255,255,.9);backdrop-filter:blur(4px);
+  border-radius:20px;padding:44px 46px;margin:26px auto;max-width:var(--wrap);
+  box-shadow:0 24px 60px -30px rgba(20,30,60,.5);border:1px solid rgba(255,255,255,.6)}
+.panel p{margin:16px 0;font-size:17px;color:var(--ink-soft);text-align:justify;text-indent:2em}
+.panel p .em{color:var(--rose-deep);font-weight:700}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s}
+.reveal.in{opacity:1;transform:none}
+
+/* ===== 封面 HERO ===== */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;color:#fff;padding:20px}
+#hero .kicker{font-size:14px;letter-spacing:6px;opacity:.85;margin-bottom:24px;
+  font-weight:300;border:1px solid rgba(255,255,255,.4);padding:8px 20px;border-radius:30px}
+#hero h1{font-family:var(--title);font-weight:400;font-size:clamp(52px,10vw,116px);
+  line-height:1.14;text-shadow:0 8px 40px rgba(0,0,0,.35);letter-spacing:4px}
+#hero h1 .smoke{color:#f6d8a0}
+#hero .sub{margin-top:26px;font-size:clamp(16px,2.4vw,21px);font-weight:300;
+  letter-spacing:2px;opacity:.92;max-width:620px}
+#hero .byline{margin-top:20px;font-size:13px;opacity:.7;letter-spacing:1px}
+#scroll-cue{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  color:#fff;font-size:12px;letter-spacing:3px;opacity:.85;text-align:center}
+#scroll-cue .arrow{display:block;margin:10px auto 0;width:22px;height:22px;
+  border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);
+  animation:bob 1.8s infinite}
+@keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.5}
+  50%{transform:rotate(45deg) translate(5px,5px);opacity:1}}
+
+/* 章节标题 */
+.chapter-head{text-align:center;color:#fff;margin:2vh auto 1vh;max-width:var(--wrap)}
+.chapter-head .idx{font-family:var(--title);font-weight:400;letter-spacing:5px;
+  font-size:clamp(34px,6.4vw,62px);text-shadow:0 6px 30px rgba(0,0,0,.3);
+  opacity:1;display:block;margin-bottom:10px}
+.chapter-head h2{font-family:var(--serif);font-weight:400;opacity:.86;
+  font-size:clamp(18px,2.6vw,26px);letter-spacing:2px}
+.chapter-head .lead{margin-top:16px;font-weight:300;opacity:.92;font-size:17px}
+.section-illo{display:block;margin:0 auto 8px;max-width:340px}
+/* 图4 插画树图：悬停某块时仅其余分区变暗，被选块保持明亮并加白色描边 */
+
+/* 引言 / 金句 */
+.quote{font-family:var(--hand);font-size:clamp(22px,3.6vw,32px);line-height:1.7;
+  color:#fff;text-align:center;max-width:680px;margin:6vh auto;
+  text-shadow:0 4px 24px rgba(0,0,0,.3);position:relative;padding:0 20px}
+.quote cite{display:block;font-family:var(--sans);font-size:15px;font-style:normal;
+  opacity:.8;margin-top:20px;letter-spacing:1px}
+.pull{border-left:4px solid var(--rose);background:rgba(231,156,179,.12);
+  padding:18px 24px;border-radius:0 12px 12px 0;font-family:var(--hand);
+  font-size:21px;color:var(--rose-deep);line-height:1.7;margin:24px 0}
+
+/* 撕纸便签式引言（PDF 同款）*/
+.quote-note{position:relative;max-width:600px;margin:6vh auto;background:#fffdf7;
+  border-radius:6px;padding:44px 40px 34px;color:var(--ink-soft);
+  box-shadow:0 26px 60px -26px rgba(20,30,60,.5);
+  background-image:linear-gradient(#fffdf7,#fbf6ea)}
+.quote-note::before,.quote-note::after{content:"";position:absolute;left:0;right:0;height:12px}
+.quote-note::before{top:-6px;background:
+  radial-gradient(circle at 12px 0,transparent 10px,#fffdf7 11px) repeat-x;
+  background-size:24px 12px}
+.quote-note .note-holes{position:absolute;top:12px;left:0;right:0;display:flex;
+  justify-content:center;gap:44px}
+.quote-note .note-holes i{width:12px;height:12px;border-radius:50%;
+  background:rgba(60,71,99,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.quote-note p{font-family:var(--hand);font-size:clamp(19px,2.8vw,25px);
+  line-height:1.85;color:#5a5140;margin-top:14px}
+.quote-note cite{display:block;text-align:right;font-family:var(--sans);
+  font-size:14px;font-style:normal;opacity:.7;margin-top:18px}
+
+/* ===== 关键数字 ===== */
+.stats{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin:30px auto;max-width:var(--wrap)}
+.stat{flex:1;min-width:200px;background:rgba(255,255,255,.92);border-radius:18px;
+  padding:26px;text-align:center;box-shadow:0 20px 50px -28px rgba(20,30,60,.5)}
+.stat .num{font-family:var(--serif);font-weight:900;font-size:clamp(38px,6vw,58px);
+  color:var(--rose-deep);line-height:1}
+.stat .num .unit{font-size:.42em;color:var(--ink-soft);margin-left:4px}
+.stat .cap{margin-top:10px;font-size:14px;color:var(--ink-soft)}
+
+/* ===== 图表卡片 ===== */
+.chart-card{background:#fff;border-radius:20px;padding:30px 30px 22px;margin:30px auto;
+  max-width:var(--wrap);box-shadow:0 26px 64px -30px rgba(20,30,60,.55);
+  border:1px solid rgba(255,255,255,.7)}
+.chart-card h3{font-family:var(--serif);font-size:20px;color:var(--ink);margin-bottom:4px;line-height:1.4}
+.chart-card .meta{font-size:12.5px;color:#93a;color:var(--ink-soft);opacity:.75;margin-bottom:18px}
+.chart-svg{width:100%;overflow:visible}
+.chart-note{font-size:12px;color:var(--ink-soft);opacity:.85;margin-top:14px;line-height:1.65}
+
+/* ===== 图3 雷达解读卡布局 ===== */
+.rd-wrap{max-width:1200px}
+.rd-lead{font-size:16px;line-height:1.85;color:var(--ink);margin:6px 0 22px;
+  padding:18px 22px;background:linear-gradient(180deg,rgba(199,107,140,.08),rgba(199,107,140,.02));
+  border:1px solid rgba(199,107,140,.28);border-radius:18px}
+/* 四角小卡片环绕居中雷达图 */
+.rd-grid{display:grid;grid-template-columns:0.86fr 1.85fr 0.86fr;
+  grid-template-rows:auto auto;gap:16px 18px;align-items:center;justify-items:stretch}
+.rd-center{grid-column:2;grid-row:1 / span 2;min-width:0;align-self:center}
+.rd-tl{grid-column:1;grid-row:1}
+.rd-tr{grid-column:3;grid-row:1}
+.rd-bl{grid-column:1;grid-row:2}
+.rd-br{grid-column:3;grid-row:2}
+.rd-card{background:#faf7f4;border:1px solid #efe7e0;border-radius:16px;padding:16px 18px}
+.rd-card h4{font-family:var(--serif);font-size:16px;color:var(--rose-deep);
+  margin-bottom:8px;line-height:1.4;font-weight:700}
+.rd-card p{font-size:13px;line-height:1.78;color:var(--ink-soft)}
+/* 窄屏：保留“卡片环绕雷达”观感——上二 / 雷达 / 下二 */
+@media(max-width:860px){
+  .rd-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;
+    gap:14px;align-items:stretch}
+  .rd-tl{grid-column:1;grid-row:1}
+  .rd-tr{grid-column:2;grid-row:1}
+  .rd-center{grid-column:1 / span 2;grid-row:2;justify-self:center;width:100%}
+  .rd-bl{grid-column:1;grid-row:3}
+  .rd-br{grid-column:2;grid-row:3}
+}
+/* 手机：缩小卡片文字/内距，两列环绕仍成立 */
+@media(max-width:480px){
+  .rd-grid{gap:10px}
+  .rd-card{padding:12px 13px;border-radius:13px}
+  .rd-card h4{font-size:13.5px;margin-bottom:5px}
+  .rd-card p{font-size:11.5px;line-height:1.62}
+  .rd-lead{font-size:14px;padding:14px 16px;border-radius:15px}
+}
+.chart-src{font-size:11.5px;color:var(--ink-soft);opacity:.7;margin-top:12px;
+  border-top:1px dashed #d9d4cc;padding-top:12px;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:6px 0 14px;font-size:13px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* ===== 象形图·并列双卡（全球 / 中国）===== */
+.region-wrap{display:flex;gap:16px;max-width:760px;margin:30px auto;flex-wrap:nowrap}
+.region-card{flex:1;min-width:0;background:#fff;border-radius:18px;padding:18px 20px 14px;position:relative;
+  box-shadow:0 22px 56px -30px rgba(20,30,60,.5);border:1px solid rgba(20,30,60,.06)}
+.region-tag{display:inline-block;font-family:var(--serif);font-weight:700;font-size:12px;
+  color:#fff;background:var(--rc);padding:3px 13px;border-radius:20px;margin-bottom:11px;letter-spacing:2.5px}
+.region-desc{font-size:13px;line-height:1.75;color:var(--ink);margin:0 0 10px}
+.region-desc b{color:var(--rc);font-weight:800;font-size:1.05em}
+.region-big{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.5px;margin-bottom:12px}
+.picto-row{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap}
+.pico{width:24px;height:auto}
+.pico svg{width:100%;display:block;transform:translateY(8px) scale(.94);opacity:0;
+  transition:transform .5s ease,opacity .5s ease}
+.reveal.in .pico svg{transform:translateY(0) scale(1);opacity:1}
+.pico.on svg{filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--pc) 45%,transparent))}
+.region-sep{border-top:1.5px dashed rgba(20,30,60,.18);margin:2px 0 10px}
+.region-src{font-size:11.5px;color:var(--ink-soft);opacity:.85;text-align:right}
+@media(max-width:480px){.region-wrap{gap:10px}.region-card{padding:14px 14px 12px}
+  .pico{width:20px}.region-big{font-size:16px}.region-desc{font-size:12px}}
+.tip{position:fixed;z-index:60;pointer-events:none;background:rgba(28,36,56,.94);
+  color:#fff;padding:9px 13px;border-radius:10px;font-size:13px;opacity:0;
+  transition:opacity .15s;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:230px;line-height:1.5}
+.tip b{color:var(--gold)}
+
+/* ===== 时间轴 ===== */
+.timeline{max-width:var(--wrap);margin:20px auto;position:relative}
+.tl-item{position:relative;padding:0 0 30px 78px}
+.tl-item::before{display:none}          /* 旧分段连线由贯穿大箭头取代 */
+/* 贯穿各年份、由上指向下的大箭头 */
+.tl-arrow-through{position:absolute;width:0;z-index:0;pointer-events:none}
+.tl-arrow-shaft{position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);
+  width:16px;border-radius:9px;opacity:.9;
+  background:linear-gradient(180deg,#9cc0e6 0%,#cbb0d6 52%,#f0c78f 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.tl-arrow-head{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);
+  width:0;height:0;border-left:21px solid transparent;border-right:21px solid transparent;
+  border-top:30px solid #f0c78f;opacity:.92;filter:drop-shadow(0 3px 4px rgba(20,30,60,.18))}
+.tl-year{position:absolute;left:0;top:0;width:62px;height:62px;border-radius:50%;
+  background:#fff;color:var(--rose-deep);font-family:var(--serif);font-weight:700;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px -12px rgba(20,30,60,.6);z-index:2}
+.tl-body{background:rgba(255,255,255,.92);border-radius:14px;padding:18px 22px;
+  box-shadow:0 18px 44px -28px rgba(20,30,60,.5)}
+.tl-body h4{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--ink);
+  margin-bottom:10px;line-height:1.45;letter-spacing:.3px}
+.tl-body p{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.7;
+  padding-top:9px;border-top:1px solid rgba(20,30,60,.08)}
+
+/* ===== 结语 / 页脚 ===== */
+#epilogue .panel{background:rgba(255,255,255,.82)}
+#epilogue h2{font-family:var(--title);font-weight:400;text-align:center;font-size:40px;
+  letter-spacing:3px;color:var(--ink);margin-bottom:20px}
+footer{text-align:center;color:#fff;padding:6vh 24px 8vh;font-size:13px;line-height:2}
+footer .refs{max-width:var(--wrap);margin:0 auto 30px;text-align:left;
+  background:rgba(30,40,64,.28);border-radius:16px;padding:24px 28px;
+  backdrop-filter:blur(6px);font-size:12.5px;opacity:.92}
+footer .refs h4{font-family:var(--serif);margin-bottom:12px;font-size:15px}
+footer .refs li{margin:8px 0;list-style:none;padding-left:20px;text-indent:-20px}
+footer .credit{opacity:.8;letter-spacing:1px}
+.credit-line{color:#20283a;font-size:13px;letter-spacing:1px;line-height:2.2;opacity:.9}
+.credit-line.last{margin-top:10px;font-size:12px;opacity:.7}
+
+@media(max-width:640px){
+  .panel{padding:30px 22px}
+  section{padding:6vh 16px}
+  .tl-item{padding-left:64px}
+  .stat{min-width:140px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.2s!important}
+  .reveal{opacity:1;transform:none}
+}
